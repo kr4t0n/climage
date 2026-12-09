@@ -85,12 +85,12 @@ ARG PYTHON_VERSION=3.12
 # produce different images. Both CLIs track their npm `latest`; Claude Code also
 # publishes a slower `stable` tag, which this image deliberately does not use.
 ARG INSTALL_CLAUDE_CODE=true
-ARG CLAUDE_CODE_VERSION=2.1.330
+ARG CLAUDE_CODE_VERSION=2.1.337
 ARG INSTALL_CODEX=true
-ARG CODEX_VERSION=0.171.0
+ARG CODEX_VERSION=0.175.0
 ARG INSTALL_SKILLS=true
 ARG SKILLS_VERSION=1.7.0
-ARG PNPM_VERSION=12.23.0
+ARG PNPM_VERSION=12.28.0
 ARG PRE_COMMIT_VERSION=4.6.2
 # The same release ci.yml scans with and the gitleaks hook in
 # .pre-commit-config.yaml builds; the three pins move together.

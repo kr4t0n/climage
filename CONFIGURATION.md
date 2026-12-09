@@ -17,9 +17,9 @@ values in the `Dockerfile`; credentials are listed by name only.
 | `UV_VERSION` | `0.12.13` | `uv`/`uvx` release copied from Astral's image |
 | `RUFF_VERSION` | `0.16.7` | `ruff` release copied from Astral's image |
 | `INSTALL_CLAUDE_CODE` | `true` | Set `false` to omit the Claude Code CLI |
-| `CLAUDE_CODE_VERSION` | `2.1.330` | Exact Claude Code version (npm `latest`) |
+| `CLAUDE_CODE_VERSION` | `2.1.337` | Exact Claude Code version (npm `latest`) |
 | `INSTALL_CODEX` | `true` | Set `false` to omit the Codex CLI |
-| `CODEX_VERSION` | `0.171.0` | Exact Codex CLI version (npm `latest`) |
+| `CODEX_VERSION` | `0.175.0` | Exact Codex CLI version (npm `latest`) |
 | `INSTALL_ANTIGRAVITY` | `true` | Set `false` to omit the Antigravity CLI (`agy`) — a 274 MB binary on amd64, 257 MB on arm64 |
 | `ANTIGRAVITY_VERSION` | `1.5.15` | Exact [Antigravity CLI](https://antigravity.google/docs/cli/using/) release |
 | `ANTIGRAVITY_BUILD` | `5514532022517760` | Build number in that release's download path; each release has its own |
@@ -43,7 +43,7 @@ values in the `Dockerfile`; credentials are listed by name only.
 | `INSTALL_BROWSER` | `false` | Headless-Chromium system libraries; on in both `full` variants — ~18 MB, since the media group already provides most of the chain |
 | `ARGUS_VERSION` | `0.3.6` | Exact [argus](https://github.com/kr4t0n/argus) release, without the `argus-sidecar-v` tag prefix |
 | `SKILLS_VERSION` | `1.7.0` | Exact [skills](https://github.com/vercel-labs/skills) version |
-| `PNPM_VERSION` | `12.23.0` | Exact [pnpm](https://pnpm.io) version (npm `latest`); a project's `packageManager` field still selects its own |
+| `PNPM_VERSION` | `12.28.0` | Exact [pnpm](https://pnpm.io) version (npm `latest`); a project's `packageManager` field still selects its own |
 | `PRE_COMMIT_VERSION` | `4.6.2` | Exact [pre-commit](https://pre-commit.com) version, installed as a uv tool under `/opt/uv` |
 | `GIT_LFS_VERSION` | `3.8.1` | Exact [Git LFS](https://github.com/git-lfs/git-lfs) release, installed from its static Linux tarball instead of Debian's apt package, with system filters registered in `/etc/gitconfig` |
 | `GIT_LFS_SHA256_AMD64`, `GIT_LFS_SHA256_ARM64` | release digests | SHA-256 of each architecture's Git LFS tarball, pinned from the release's PGP-signed `sha256sums.asc` |
