@@ -224,7 +224,7 @@ fi
 if [[ "${INSTALL_ANTIGRAVITY:-true}" == "true" ]]; then
     check_pin agy "${ANTIGRAVITY_VERSION:-}" "$(agy --version 2>/dev/null | awk 'NR == 1')"
 fi
-# helm reports "v3.22.1" and helmfile "helmfile version 1.8.5". `helm plugin
+# helm reports "v3.22.2" and helmfile "helmfile version 1.8.5". `helm plugin
 # list` reads only plugin.yaml, so `helm diff version` is asked as well: it runs
 # the plugin's binary, which helm finds through HELM_PLUGINS.
 if [[ "${INSTALL_HELM:-false}" == "true" ]]; then

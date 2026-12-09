@@ -567,7 +567,7 @@ RUN if [ "${INSTALL_KUBECTL}" = "true" ]; then \
 # AGENTS.md. Each version ARG sits right before its RUN, for the cache reason
 # kubectl's do, so a bump rebuilds only its own layer and those below it.
 ARG INSTALL_HELM=false
-ARG HELM_VERSION=3.22.1
+ARG HELM_VERSION=3.22.2
 # get.helm.sh serves a `.sha256sum` beside each tarball, in sha256sum's own
 # format. awk keeps the asset's line, and a file without one fails the check.
 RUN if [ "${INSTALL_HELM}" = "true" ]; then \

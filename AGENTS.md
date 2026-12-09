@@ -823,7 +823,10 @@ and every `lookup` in the chart reads the live cluster, Secrets included.
 Deployments that allow `helm diff` against a production cluster only with
 client-side rendering need Helm 3. A move to Helm 4 is the deployment owner's
 decision, not a routine bump. `HELM_VERSION` tracks the newest Helm 3 release
-(3.22.1 at the time of writing; upstream declared 3.22 the final Helm 3 minor).
+(3.22.2 at the time of writing; upstream declared 3.22 the final Helm 3 minor).
+Helm 3 gets security fixes until 2027-02-10, per Helm's "Helm 3 End of Life"
+post, which moved the date from November 2026; helm/helm's README still gives
+the old date. After that, a Helm advisory is fixed only in Helm 4.
 
 **Helm plugins live outside `$HOME`, and Helm 3 installs into one directory
 only.** `HELM_PLUGINS` is `/usr/local/lib/helm/plugins`, root-owned, so a home

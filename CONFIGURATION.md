@@ -36,7 +36,7 @@ values in the `Dockerfile`; credentials are listed by name only.
 | `INSTALL_KUBECTL` | `false` | `kubectl`, the Kubernetes client, from the Kubernetes release; on in both `full` variants |
 | `KUBECTL_VERSION` | `1.35.11` | Exact kubectl release, verified against the SHA-256 published beside it. Follows the minor of the cluster the `full` variants run on, since kubectl supports one minor of skew either way |
 | `INSTALL_HELM` | `false` | `helm`, the helm-diff plugin and `helmfile`, from their releases; on in both `full` variants |
-| `HELM_VERSION` | `3.22.1` | Exact Helm release, verified against the SHA-256 published beside it. Stays on Helm 3, where `helm diff upgrade` renders on the client by default; see [Helm plugins](#helm-plugins) |
+| `HELM_VERSION` | `3.22.2` | Exact Helm release, verified against the SHA-256 published beside it. Stays on Helm 3, where `helm diff upgrade` renders on the client by default; see [Helm plugins](#helm-plugins) |
 | `HELM_DIFF_VERSION` | `3.15.15` | Exact [helm-diff](https://github.com/databus23/helm-diff) release, verified against its checksum list and unpacked into `HELM_PLUGINS` |
 | `HELMFILE_VERSION` | `1.8.5` | Exact [helmfile](https://github.com/helmfile/helmfile) release, verified against its checksum list |
 | `INSTALL_ARGUS` | `false` | Bundle `argus-sidecar`; on only in the `full-argus` variant |
