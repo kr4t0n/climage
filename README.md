@@ -124,16 +124,16 @@ something it does not have.
 
 | Tag | Contents | Uncompressed | Compressed (registry) |
 | --- | --- | --- | --- |
-| `latest` | everything in the table above except the Go and Rust toolchains and the Kubernetes tools | 2.5 GB | 978 MB |
-| `slim` | no media or build-tool packages | 1.9 GB | 743 MB |
-| `full` | `latest` plus the Go and Rust toolchains, the Kubernetes tools and the headless-browser libraries | 3.7 GB | 1376 MB |
-| `full-argus` | `full` plus first-party tooling (`argus-sidecar`) | 3.7 GB | 1381 MB |
+| `latest` | everything in the table above except the Go and Rust toolchains and the Kubernetes tools | 2.5 GB | 992 MB |
+| `slim` | no media or build-tool packages | 1.9 GB | 757 MB |
+| `full` | `latest` plus the Go and Rust toolchains, the Kubernetes tools and the headless-browser libraries | 3.7 GB | 1391 MB |
+| `full-argus` | `full` plus first-party tooling (`argus-sidecar`) | 3.7 GB | 1395 MB |
 
 Both columns are amd64: uncompressed is the total size of the image's files,
 compressed is what Docker Hub reports for the pushed image. arm64 runs slightly
-smaller in both.
+smaller in both. The figures are 0.7.2's, read from Docker Hub.
 The Go and Rust toolchains account for most of the difference between `full`
-and `latest` (398 MB compressed), and the Kubernetes tools for 109 MB of it,
+and `latest` (399 MB compressed), and the Kubernetes tools for 109 MB of it,
 helmfile alone 40 MB. Pull `latest` unless you need them.
 
 ```bash
