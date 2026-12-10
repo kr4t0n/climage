@@ -449,7 +449,7 @@ volume, `which -a claude` shows whether one is there, and
 
 **Codex's background daemon updates itself silently, so the image turns off its
 auto-start.** Since 0.157 (`daemon_auto_start`, now stable and default `true`,
-re-checked unchanged at 0.170.0), every interactive `codex` launch starts an
+re-checked unchanged at 0.175.0), every interactive `codex` launch starts an
 app-server daemon. The first start
 copies the running CLI package into `~/.codex/packages/app-server-daemon/` —
 424 MB on the home volume — with no prompt, and a companion `daemon-updater`
@@ -487,8 +487,8 @@ server but, in testing, left the `daemon-updater` running; kill it by the PID in
 
 **pnpm 11 moved its global bin directory, and refuses to install without it.**
 pnpm 10 linked global bins straight into `$PNPM_HOME`; 11 and 12 use
-`$PNPM_HOME/bin` (checked with `pnpm bin -g` on 10.34.6, 11.28.5, 12.10.1 and
-12.23.0), and `pnpm add -g` fails with
+`$PNPM_HOME/bin` (checked with `pnpm bin -g` on 10.34.6, 11.28.5, 12.10.1,
+12.23.0 and 12.28.0), and `pnpm add -g` fails with
 `ERR_PNPM_GLOBAL_BIN_DIR_NOT_IN_PATH` unless that exact directory is on `PATH`
 — a `PATH` entry for `$PNPM_HOME`, the long-standing `pnpm setup` convention, is
 not enough. The smoke test therefore asks pnpm (`pnpm bin -g`) rather than
@@ -678,11 +678,11 @@ it, kubectl 59 MB, and helm, helm-diff and helmfile 283 MB), of which Go's
 `/usr/local/go` is 282 MB, leaving Rust the larger half.
 `full-argus` adds only the argus-sidecar binary on top — 12 MB uncompressed,
 5 MB in the registry — which is why the two share an uncompressed figure. Then
-agent CLIs ~765 MB of native binaries (Claude Code 356 MB and Codex 408 MB as
-of 2.1.327 / 0.170.0) and agy's 274 MB (1.5.15; 257 MB on arm64, 98 MB
+agent CLIs ~800 MB of native binaries (Claude Code 408 MB and Codex 392 MB as
+of 2.1.337 / 0.175.0) and agy's 274 MB (1.5.15; 257 MB on arm64, 98 MB
 compressed), ffmpeg's dependency tree 364 MB, the build-essential chain
-231 MB, the base image ~230 MB, uv's CPython 123 MB, and pnpm's 75 MB (as of
-12.23.0) — pnpm 12 ships a self-contained native executable rather than
+231 MB, the base image ~230 MB, uv's CPython 123 MB, and pnpm's 68 MB (as of
+12.28.0) — pnpm 12 ships a self-contained native executable rather than
 JavaScript, so its npm-registry size (5 MB) badly understates what lands on
 disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB compressed) to
 every variant, gitleaks 21 MB, hadolint 56 MB (60 MB on arm64; 12 MB
@@ -823,7 +823,10 @@ and every `lookup` in the chart reads the live cluster, Secrets included.
 Deployments that allow `helm diff` against a production cluster only with
 client-side rendering need Helm 3. A move to Helm 4 is the deployment owner's
 decision, not a routine bump. `HELM_VERSION` tracks the newest Helm 3 release
-(3.22.1 at the time of writing; upstream declared 3.22 the final Helm 3 minor).
+(3.22.2 at the time of writing; upstream declared 3.22 the final Helm 3 minor).
+Helm 3 gets security fixes until 2027-02-10, per Helm's "Helm 3 End of Life"
+post, which moved the date from November 2026; helm/helm's README still gives
+the old date. After that, a Helm advisory is fixed only in Helm 4.
 
 **Helm plugins live outside `$HOME`, and Helm 3 installs into one directory
 only.** `HELM_PLUGINS` is `/usr/local/lib/helm/plugins`, root-owned, so a home
