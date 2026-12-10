@@ -269,11 +269,11 @@ default location, and where its content-addressed store already lives — takes
 `pnpm add -g` installs, with `$PNPM_HOME/bin` on `PATH`.
 
 corepack ships inside the Node.js distribution, so its version follows the base
-image rather than a pin here (0.36.0 with Node 24.22.0). It is deliberately not
-enabled: `corepack enable` writes its shims next to the `corepack` binary, into
-root-owned `/usr/local/bin`, where the runtime user cannot write and where its
-`pnpm` shim would take the path the pinned `pnpm` already occupies.
-`corepack pnpm` needs no shims. For pnpm 11 and
+image rather than a pin here (0.37.0 with Node 24.24.0 in 0.7.2). It is
+deliberately not enabled: `corepack enable` writes its shims next to the
+`corepack` binary, into root-owned `/usr/local/bin`, where the runtime user
+cannot write and where its `pnpm` shim would take the path the pinned `pnpm`
+already occupies. `corepack pnpm` needs no shims. For pnpm 11 and
 later corepack runs the package's `bin/pnpm.mjs`, which downloads pnpm's native
 binary on first use into `~/.cache/node/corepack`.
 
@@ -370,7 +370,7 @@ when one is set. Do not reintroduce a default there, for any arg.
 
 **Make inherits the environment, and the base image exports `NODE_VERSION`.**
 The official `node` image sets `ENV NODE_VERSION` to its full release
-(`24.22.0` at the time of writing), so running `make` *inside* a climage
+(`24.24.0` in 0.7.2), so running `make` *inside* a climage
 container hands that value to the build and pins it to the host container's
 Node patch release instead of the intended major. `?=` is not a
 defence — it only assigns when a variable is undefined, and an environment
@@ -595,7 +595,7 @@ container group through a bind mount.
 
 Two consequences. Every `chown` in the build must use `${USERGROUP}`, not
 `${USERNAME}:${USERNAME}` — miss one and files keep a gid that no longer exists
-in the image (`/opt/uv` alone is ~5.9k files); the smoke test greps for exactly
+in the image (`/opt/uv` alone is ~5.4k files); the smoke test greps for exactly
 that. And files the container creates in a bind mount now arrive group-owned by
 gid 100, so host tooling that relies on the *group* of written files — a shared
 group-writable checkout, a CI runner checking group bits — sees `users` instead
@@ -650,15 +650,16 @@ against a README that lists 2.0 GB uncompressed and 698 MB compressed.
 That holds only on the arm64 runners now (Ubuntu 24.04, Docker 28, overlay2).
 `ubuntu-latest`, the amd64 runner, moved to Ubuntu 26.04 with Docker 29.4.2 and
 the containerd image store, and there the same command prints a figure that
-matches the compressed registry size instead: 810M for `base`, against 811 MiB
-on Docker Hub. Until the size step changes, take amd64 uncompressed figures from
-the registry: sum the file sizes in each layer's `tar tv` listing.
+matches the compressed registry size instead: 992M for `base` at 0.7.2, against
+991.55 MiB on Docker Hub. Until the size step changes, take amd64 uncompressed
+figures from the registry: sum the file sizes in each layer's `tar tv` listing.
 
-At 0.7.0 the four variants are 1.9 GB (`slim`), 2.5 GB (`base`), and 3.7 GB
+At 0.7.2 the four variants are 1.9 GB (`slim`), 2.5 GB (`base`), and 3.7 GB
 for both `full` and `full-argus` on amd64, all four computed from the
-registry; arm64 runs up to 0.2 GB smaller (1.9, 2.4, 3.5 and 3.5 GB in CI).
+registry; arm64 runs up to 0.2 GB smaller (1.9, 2.4, 3.5 and 3.5 GB from the
+registry, where CI prints `base` rounded up to 2.5G).
 The README gives GiB rounded to the nearest 0.1, not up as `numfmt` rounds:
-`full-argus` holds 3,974,299,841 B of files and `full` 3,962,437,649 B, which
+`full-argus` holds 3,973,457,142 B of files and `full` 3,961,594,963 B, which
 `numfmt` would print as 3.8G and 3.7G for 12 MB of difference.
 
 The CI figure is rounded *up* — `numfmt --to=iec` rounds away from zero, so
@@ -673,20 +674,20 @@ Refreshing the compressed column has its own trap: Docker Hub's tag API reports
 `full_size` for one architecture only — arm64, the smaller — so read
 `.images[]` and pick `amd64` explicitly, or the table understates the image by
 tens of megabytes. The breakdown: the Go and Rust toolchains account for most
-of the ~1.2 GB between `base` and `full` (the browser libraries are ~18 MB of
+of the ~1.2 GB between `base` and `full` (the browser libraries are ~4 MB of
 it, kubectl 59 MB, and helm, helm-diff and helmfile 283 MB), of which Go's
-`/usr/local/go` is 282 MB, leaving Rust the larger half.
+`/usr/local/go` is 245 MB (Go 1.27.5), leaving Rust the larger half.
 `full-argus` adds only the argus-sidecar binary on top — 12 MB uncompressed,
 5 MB in the registry — which is why the two share an uncompressed figure. Then
 agent CLIs ~800 MB of native binaries (Claude Code 408 MB and Codex 392 MB as
 of 2.1.337 / 0.175.0) and agy's 274 MB (1.5.15; 257 MB on arm64, 98 MB
 compressed), ffmpeg's dependency tree 364 MB, the build-essential chain
-231 MB, the base image ~230 MB, uv's CPython 123 MB, and pnpm's 68 MB (as of
-12.28.0) — pnpm 12 ships a self-contained native executable rather than
-JavaScript, so its npm-registry size (5 MB) badly understates what lands on
-disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB compressed) to
-every variant, gitleaks 21 MB, hadolint 56 MB (60 MB on arm64; 12 MB
-compressed), actionlint 6 MB, and pre-commit's tool environment 18 MB;
+231 MB, the base image ~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
+68 MB (as of 12.28.0) — pnpm 12 ships a self-contained native executable
+rather than JavaScript, so its npm-registry size (5 MB) badly understates
+what lands on disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB
+compressed) to every variant, gitleaks 21 MB, hadolint 56 MB (60 MB on arm64;
+12 MB compressed), actionlint 6 MB, and pre-commit's tool environment 17 MB;
 cargo-audit adds 15 MB (13 MB on arm64) to the two Rust variants. kubectl adds
 59 MB (55 MB on arm64; 17 MB compressed) to both `full` variants, helm 62 MB
 (58 MB; 18 MB), helm-diff 83 MB (78 MB; 33 MB), which ships unstripped, and
@@ -720,7 +721,8 @@ version while still costing image size. The libraries are the part that needs
 root and the part that is version-agnostic, so that is the part the image owns.
 
 **The browser group is nearly free, but only inside the media group.** It adds
-~18 MB because ffmpeg already pulls mesa, libdrm, libgbm and libasound, and
+~4 MB (3.7 MB of files in 0.7.2's amd64 apt layer) because ffmpeg already
+pulls mesa, libdrm, libgbm and libasound, and
 ImageMagick pulls cairo, pango and glib. On a `slim` build (`INSTALL_MEDIA=false`)
 the same group would drag that whole chain in — do not assume the cost carries
 over between variants.
