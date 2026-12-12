@@ -220,7 +220,7 @@ if [[ "${INSTALL_KUBECTL:-false}" == "true" ]]; then
     check_pin kubectl "${KUBECTL_VERSION:-}" \
         "$(kubectl version --client 2>/dev/null | awk 'NR == 1 { sub(/^v/, "", $NF); print $NF }')"
 fi
-# agy prints the bare version, "1.5.15".
+# agy prints the bare version, "1.5.29".
 if [[ "${INSTALL_ANTIGRAVITY:-true}" == "true" ]]; then
     check_pin agy "${ANTIGRAVITY_VERSION:-}" "$(agy --version 2>/dev/null | awk 'NR == 1')"
 fi
