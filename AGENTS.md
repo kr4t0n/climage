@@ -449,7 +449,7 @@ volume, `which -a claude` shows whether one is there, and
 
 **Codex's background daemon updates itself silently, so the image turns off its
 auto-start.** Since 0.157 (`daemon_auto_start`, now stable and default `true`,
-re-checked unchanged at 0.175.0), every interactive `codex` launch starts an
+re-checked unchanged at 0.177.3), every interactive `codex` launch starts an
 app-server daemon. The first start
 copies the running CLI package into `~/.codex/packages/app-server-daemon/` —
 424 MB on the home volume — with no prompt, and a companion `daemon-updater`
@@ -542,10 +542,10 @@ manual `agy update` ignores the variable but fails on the same check, and
 writes nothing into `$HOME`: no `~/.local/bin/agy`, the installer's default.
 So unlike Claude Code and Codex, a manual update cannot shadow the pin. All of
 this was measured as uid 1000 against a root-owned 1.5.14, which had a newer
-release to find, and the variable's two branches re-checked on 1.5.15. The
-variable stays although the directory alone blocks the install: it is
-upstream's documented switch, and it still holds in a derived image that makes
-`/usr/local/bin` writable. Each launch writes the decision to
+release to find, and the variable's two branches re-checked on 1.5.15 and
+1.5.29. The variable stays although the directory alone blocks the install: it
+is upstream's documented switch, and it still holds in a derived image that
+makes `/usr/local/bin` writable. Each launch writes the decision to
 `~/.gemini/antigravity-cli/log/cli-<timestamp>.log`, and the smoke test reads it
 from `agy --log-file <file> agents`, which needs no login and no network.
 Upstream documents only `true`; third-party guides that say `1` are wrong.
@@ -679,9 +679,9 @@ it, kubectl 59 MB, and helm, helm-diff and helmfile 283 MB), of which Go's
 `/usr/local/go` is 245 MB (Go 1.27.5), leaving Rust the larger half.
 `full-argus` adds only the argus-sidecar binary on top — 12 MB uncompressed,
 5 MB in the registry — which is why the two share an uncompressed figure. Then
-agent CLIs ~800 MB of native binaries (Claude Code 408 MB and Codex 392 MB as
-of 2.1.337 / 0.175.0) and agy's 274 MB (1.5.15; 257 MB on arm64, 98 MB
-compressed), ffmpeg's dependency tree 364 MB, the build-essential chain
+agent CLIs ~720 MB of native binaries (Claude Code 305 MB and Codex 419 MB as
+of 2.1.346 / 0.177.3) and agy's 339 MB (1.5.29; 318 MB on arm64),
+ffmpeg's dependency tree 364 MB, the build-essential chain
 231 MB, the base image ~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
 68 MB (as of 12.28.0) — pnpm 12 ships a self-contained native executable
 rather than JavaScript, so its npm-registry size (5 MB) badly understates
@@ -970,7 +970,8 @@ CI. The SBOM attestation lists Debian's package, Node's version and gitleaks'
 Go module, but not Bun's copy. A static copy shows up only when the layers are
 grepped for Brotli's built-in dictionary (`timedownlifeleftbackcode`). The
 Codex, uv, cargo-audit, pnpm and argus binaries carried none at the pins of
-2026-10-29, nor did agy 1.5.15 on 2026-11-23 or git-lfs 3.8.1 on 2026-11-27.
+2026-10-29, nor did agy 1.5.15 on 2026-11-23, agy 1.5.29 on 2026-12-12 or
+git-lfs 3.8.1 on 2026-11-27.
 
 **Image size is a real constraint.** `build-essential`, `ffmpeg`, and
 `imagemagick` dominate the footprint. The CI build reports the size on every

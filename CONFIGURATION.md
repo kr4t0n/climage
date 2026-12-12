@@ -17,12 +17,12 @@ values in the `Dockerfile`; credentials are listed by name only.
 | `UV_VERSION` | `0.12.13` | `uv`/`uvx` release copied from Astral's image |
 | `RUFF_VERSION` | `0.16.7` | `ruff` release copied from Astral's image |
 | `INSTALL_CLAUDE_CODE` | `true` | Set `false` to omit the Claude Code CLI |
-| `CLAUDE_CODE_VERSION` | `2.1.337` | Exact Claude Code version (npm `latest`) |
+| `CLAUDE_CODE_VERSION` | `2.1.346` | Exact Claude Code version (npm `latest`) |
 | `INSTALL_CODEX` | `true` | Set `false` to omit the Codex CLI |
-| `CODEX_VERSION` | `0.175.0` | Exact Codex CLI version (npm `latest`) |
-| `INSTALL_ANTIGRAVITY` | `true` | Set `false` to omit the Antigravity CLI (`agy`) — a 274 MB binary on amd64, 257 MB on arm64 |
-| `ANTIGRAVITY_VERSION` | `1.5.15` | Exact [Antigravity CLI](https://antigravity.google/docs/cli/using/) release |
-| `ANTIGRAVITY_BUILD` | `5514532022517760` | Build number in that release's download path; each release has its own |
+| `CODEX_VERSION` | `0.177.3` | Exact Codex CLI version (npm `latest`) |
+| `INSTALL_ANTIGRAVITY` | `true` | Set `false` to omit the Antigravity CLI (`agy`) — a 339 MB binary on amd64, 318 MB on arm64 |
+| `ANTIGRAVITY_VERSION` | `1.5.29` | Exact [Antigravity CLI](https://antigravity.google/docs/cli/using/) release |
+| `ANTIGRAVITY_BUILD` | `4984632496750592` | Build number in that release's download path; each release has its own |
 | `ANTIGRAVITY_SHA512_AMD64`, `ANTIGRAVITY_SHA512_ARM64` | release digests | SHA-512 of each architecture's tarball. Google publishes them only in its update service's manifest, for the newest release alone, so the pins live here |
 | `INSTALL_SKILLS` | `true` | Set `false` to omit the `skills` CLI |
 | `INSTALL_MEDIA` | `true` | ffmpeg, ImageMagick, poppler — ~409 MB with dependencies |
