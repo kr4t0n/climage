@@ -85,11 +85,11 @@ ARG PYTHON_VERSION=3.12
 # produce different images. Both CLIs track their npm `latest`; Claude Code also
 # publishes a slower `stable` tag, which this image deliberately does not use.
 ARG INSTALL_CLAUDE_CODE=true
-ARG CLAUDE_CODE_VERSION=2.1.346
+ARG CLAUDE_CODE_VERSION=2.1.355
 ARG INSTALL_CODEX=true
-ARG CODEX_VERSION=0.177.3
+ARG CODEX_VERSION=0.179.0
 ARG INSTALL_SKILLS=true
-ARG SKILLS_VERSION=1.7.0
+ARG SKILLS_VERSION=1.12.2
 ARG PNPM_VERSION=12.28.0
 ARG PRE_COMMIT_VERSION=4.6.2
 # The same release ci.yml scans with and the gitleaks hook in
@@ -482,10 +482,10 @@ RUN if [ "${INSTALL_CODEX}" = "true" ]; then \
 # Its ARGs sit here rather than at the top, so a bump rebuilds only this layer
 # and those below it.
 ARG INSTALL_ANTIGRAVITY=true
-ARG ANTIGRAVITY_VERSION=1.5.29
-ARG ANTIGRAVITY_BUILD=4984632496750592
-ARG ANTIGRAVITY_SHA512_AMD64=c1a8daa2fba8a7e03d2281c524bf48ff8f76d83d8f91b8dda24d9638b913eed3c98a83bc7b2d3e46ca285ce908bc363ac0d04332a37b53ffa24bab989f892c26
-ARG ANTIGRAVITY_SHA512_ARM64=040fbdca9f8baac95744e03d5861229745861d694ef59c5c52d24b9fc430e31f99f3a355debac8692dde8a9f260e2a85842c9611d0df4dc52cf92149b3ec1b3b
+ARG ANTIGRAVITY_VERSION=1.6.2
+ARG ANTIGRAVITY_BUILD=5702762789470208
+ARG ANTIGRAVITY_SHA512_AMD64=97ce6d696c04f8cc871a92097c043e0f9d092298963a7ec2af8d9b5f72d83dc2b62ebb067fbf2ab8d4d06bbabb91408504dbfd24f93f557fd39d40088cdae971
+ARG ANTIGRAVITY_SHA512_ARM64=5c5bdf9015fb5df32726e4e79d87ff19739288135281958f8c79291e2b14421283a454c3933600cc11dc0e4bc905bc62103d09df5b53046604afea968a35d05d
 RUN if [ "${INSTALL_ANTIGRAVITY}" = "true" ]; then \
         case "${TARGETARCH}" in \
             amd64) asset=linux-x64/cli_linux_x64.tar.gz; sha="${ANTIGRAVITY_SHA512_AMD64}" ;; \
@@ -502,8 +502,8 @@ RUN if [ "${INSTALL_ANTIGRAVITY}" = "true" ]; then \
     fi
 
 # Upstream's documented off switch: it ends agy's update check before the
-# directory test. Only the literal "true" counts; "1", "TRUE" and "yes" leave
-# the check on.
+# directory test. Since 1.6.2 "true", "1" and "on" count, in any case; "yes"
+# and "t" leave the check on.
 ENV AGY_CLI_DISABLE_AUTO_UPDATE=true
 
 # --- First-party tooling ----------------------------------------------------

@@ -424,6 +424,16 @@ before bumping, and if a Claude Code release ever regresses, `stable` is the
 fallback channel to pin to. The Antigravity CLI is not on npm and has one
 channel, the release its update service's manifest names; its pin follows that.
 
+**`npx skills` runs the newest release, not the pin.** npx looks for an
+installed command in the current project and under npm's global prefix, which
+`NPM_CONFIG_PREFIX` moves to `~/.npm-global`. The image installs `skills` into
+`/usr/local`, as it does the agent CLIs, so npx never finds it: `npx -y skills
+add …` fetches the registry's `latest` into npm's cache and runs that, whatever
+`SKILLS_VERSION` says. Checked with npm 11.21.3 and an empty cache: `npm exec
+--no -- skills --version` fails with `npx canceled due to missing packages`,
+and prints the pin once `NPM_CONFIG_PREFIX=/usr/local`. Run `skills` itself to
+get the pinned copy.
+
 **Claude Code's self-update defeats the pin, so the image turns it off.** Left
 alone, Claude Code updates itself with `npm install -g`, which honours
 `NPM_CONFIG_PREFIX` and so installs into `~/.npm-global` — on the home volume,
@@ -449,7 +459,7 @@ volume, `which -a claude` shows whether one is there, and
 
 **Codex's background daemon updates itself silently, so the image turns off its
 auto-start.** Since 0.157 (`daemon_auto_start`, now stable and default `true`,
-re-checked unchanged at 0.177.3), every interactive `codex` launch starts an
+re-checked unchanged at 0.179.0), every interactive `codex` launch starts an
 app-server daemon. The first start
 copies the running CLI package into `~/.codex/packages/app-server-daemon/` —
 424 MB on the home volume — with no prompt, and a companion `daemon-updater`
@@ -532,23 +542,26 @@ key off and a stub `npm` on `PATH`, 0.162.0 still ran
 the second stop.** On a launch, at most once every 15 minutes, agy checks
 Google's update service and installs into the directory the binary runs from.
 `AGY_CLI_DISABLE_AUTO_UPDATE=true` ends the check as it starts
-(`auto_updater.go:285`, logged as `Auto-update disabled via environment
-variable AGY_CLI_DISABLE_AUTO_UPDATE`). Only the literal `true` counts: with
-`1`, `TRUE` or `yes`, the check went on to the second stop. That stop is the
+(`auto_updater.go:262` in 1.6.2, logged as `Auto-update disabled via
+environment variable AGY_CLI_DISABLE_AUTO_UPDATE`). Up to 1.5.29 only the
+literal `true` counted. Since 1.6.2 `1` and `on` count too, in any case and
+with spaces around them trimmed, while `yes`, `t` and `y` still go on to the
+second stop. That stop is the
 install directory: a later check finds `/usr/local/bin` unwritable for the
 runtime user and logs `Directory /usr/local/bin is not fully accessible
-(readable: true, writable: false), skipping update` (`auto_updater.go:312`). A
+(readable: true, writable: false), skipping update` (`auto_updater.go:289`). A
 manual `agy update` ignores the variable but fails on the same check, and
 writes nothing into `$HOME`: no `~/.local/bin/agy`, the installer's default.
 So unlike Claude Code and Codex, a manual update cannot shadow the pin. All of
 this was measured as uid 1000 against a root-owned 1.5.14, which had a newer
-release to find, and the variable's two branches re-checked on 1.5.15 and
-1.5.29. The variable stays although the directory alone blocks the install: it
-is upstream's documented switch, and it still holds in a derived image that
+release to find, and the variable's two branches re-checked on 1.5.15, 1.5.29
+and 1.6.2. The variable stays although the directory alone blocks the install:
+it is upstream's documented switch, and it still holds in a derived image that
 makes `/usr/local/bin` writable. Each launch writes the decision to
 `~/.gemini/antigravity-cli/log/cli-<timestamp>.log`, and the smoke test reads it
 from `agy --log-file <file> agents`, which needs no login and no network.
-Upstream documents only `true`; third-party guides that say `1` are wrong.
+Upstream documents `true`, and its 1.6.2 changelog adds `1` and `on`; with an
+older agy, the `1` some third-party guides give leaves the check on.
 
 **The Antigravity CLI's amd64 build refuses CPUs without PCLMULQDQ.** It is
 built with Google's `go/sigill-fail-fast` check, and before anything else it
@@ -684,10 +697,10 @@ it, kubectl 59 MB, and helm, helm-diff and helmfile 283 MB), of which Go's
 `full-argus` adds only the argus-sidecar binary on top — 12 MB uncompressed,
 5 MB in the registry — separating the two in the README's uncompressed column
 only when they straddle a 0.1 GiB rounding boundary (as at 0.7.3). Then
-agent CLIs ~720 MB of native binaries (Claude Code 305 MB and Codex 419 MB as
-of 2.1.346 / 0.177.3) and agy's 339 MB (1.5.29; 318 MB on arm64, 113 MB
-compressed), ffmpeg's dependency tree 364 MB, the build-essential chain
-231 MB, the base image ~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
+agent CLIs ~760 MB of native binaries (Claude Code 326 MB and Codex 433 MB as
+of 2.1.355 / 0.179.0) and agy's 375 MB (1.6.2; 353 MB on arm64), ffmpeg's
+dependency tree 364 MB, the build-essential chain 231 MB, the base image
+~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
 68 MB (as of 12.28.0) — pnpm 12 ships a self-contained native executable
 rather than JavaScript, so its npm-registry size (5 MB) badly understates
 what lands on disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB
@@ -975,8 +988,8 @@ CI. The SBOM attestation lists Debian's package, Node's version and gitleaks'
 Go module, but not Bun's copy. A static copy shows up only when the layers are
 grepped for Brotli's built-in dictionary (`timedownlifeleftbackcode`). The
 Codex, uv, cargo-audit, pnpm and argus binaries carried none at the pins of
-2026-10-29, nor did agy 1.5.15 on 2026-11-23, agy 1.5.29 on 2026-12-12 or
-git-lfs 3.8.1 on 2026-11-27.
+2026-10-29, nor did agy 1.5.15 on 2026-11-23, agy 1.5.29 on 2026-12-12, agy
+1.6.2 on 2026-12-22 or git-lfs 3.8.1 on 2026-11-27.
 
 **Image size is a real constraint.** `build-essential`, `ffmpeg`, and
 `imagemagick` dominate the footprint. The CI build reports the size on every
