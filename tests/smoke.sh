@@ -220,7 +220,7 @@ if [[ "${INSTALL_KUBECTL:-false}" == "true" ]]; then
     check_pin kubectl "${KUBECTL_VERSION:-}" \
         "$(kubectl version --client 2>/dev/null | awk 'NR == 1 { sub(/^v/, "", $NF); print $NF }')"
 fi
-# agy prints the bare version, "1.5.29".
+# agy prints the bare version, "1.6.2".
 if [[ "${INSTALL_ANTIGRAVITY:-true}" == "true" ]]; then
     check_pin agy "${ANTIGRAVITY_VERSION:-}" "$(agy --version 2>/dev/null | awk 'NR == 1')"
 fi
@@ -370,8 +370,8 @@ if [[ "${INSTALL_CODEX:-true}" == "true" ]]; then
 fi
 
 # agy logs which way its updater went on every launch. `agy agents` gets that far
-# with no login and no network, so agy is asked rather than printenv: only the
-# literal "true" disables it, and a release that renames the variable fails here.
+# with no login and no network, so agy is asked rather than printenv: only some
+# values disable it, and a release that renames the variable fails here.
 if [[ "${INSTALL_ANTIGRAVITY:-true}" == "true" ]]; then
     tmp=$(mktemp -d)
     timeout 60 agy --log-file "${tmp}/agy.log" agents </dev/null >/dev/null 2>&1 || true
