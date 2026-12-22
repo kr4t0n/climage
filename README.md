@@ -210,6 +210,10 @@ Because that all lives under `$HOME`, a volume mounted at `/home/climage`
 persists installed skills along with agent credentials. Skills execute with full
 agent permissions, so review a source before installing it.
 
+Run `skills` itself rather than `npx skills`. npx does not look in
+`/usr/local`, where the image installs it, so it downloads and runs the newest
+release instead of the pinned one.
+
 ## Configuration
 
 [CONFIGURATION.md](CONFIGURATION.md) lists every build argument, runtime

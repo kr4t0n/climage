@@ -42,7 +42,7 @@ values in the `Dockerfile`; credentials are listed by name only.
 | `INSTALL_ARGUS` | `false` | Bundle `argus-sidecar`; on only in the `full-argus` variant |
 | `INSTALL_BROWSER` | `false` | Headless-Chromium system libraries; on in both `full` variants — ~4 MB, since the media group already provides most of the chain |
 | `ARGUS_VERSION` | `0.3.6` | Exact [argus](https://github.com/kr4t0n/argus) release, without the `argus-sidecar-v` tag prefix |
-| `SKILLS_VERSION` | `1.7.0` | Exact [skills](https://github.com/vercel-labs/skills) version |
+| `SKILLS_VERSION` | `1.12.2` | Exact [skills](https://github.com/vercel-labs/skills) version |
 | `PNPM_VERSION` | `12.28.0` | Exact [pnpm](https://pnpm.io) version (npm `latest`); a project's `packageManager` field still selects its own |
 | `PRE_COMMIT_VERSION` | `4.6.2` | Exact [pre-commit](https://pre-commit.com) version, installed as a uv tool under `/opt/uv` |
 | `GIT_LFS_VERSION` | `3.8.1` | Exact [Git LFS](https://github.com/git-lfs/git-lfs) release, installed from its static Linux tarball instead of Debian's apt package, with system filters registered in `/etc/gitconfig` |

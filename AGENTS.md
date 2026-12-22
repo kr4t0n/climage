@@ -424,6 +424,16 @@ before bumping, and if a Claude Code release ever regresses, `stable` is the
 fallback channel to pin to. The Antigravity CLI is not on npm and has one
 channel, the release its update service's manifest names; its pin follows that.
 
+**`npx skills` runs the newest release, not the pin.** npx looks for an
+installed command in the current project and under npm's global prefix, which
+`NPM_CONFIG_PREFIX` moves to `~/.npm-global`. The image installs `skills` into
+`/usr/local`, as it does the agent CLIs, so npx never finds it: `npx -y skills
+add …` fetches the registry's `latest` into npm's cache and runs that, whatever
+`SKILLS_VERSION` says. Checked with npm 11.21.3 and an empty cache: `npm exec
+--no -- skills --version` fails with `npx canceled due to missing packages`,
+and prints the pin once `NPM_CONFIG_PREFIX=/usr/local`. Run `skills` itself to
+get the pinned copy.
+
 **Claude Code's self-update defeats the pin, so the image turns it off.** Left
 alone, Claude Code updates itself with `npm install -g`, which honours
 `NPM_CONFIG_PREFIX` and so installs into `~/.npm-global` — on the home volume,
