@@ -591,7 +591,7 @@ RUN if [ "${INSTALL_HELM}" = "true" ]; then \
 # /usr/local/bin, so neither `helm plugin install` nor `helm plugin update` can
 # replace the pinned helm-diff. CONFIGURATION.md shows how to add a plugin.
 ENV HELM_PLUGINS=/usr/local/lib/helm/plugins
-ARG HELM_DIFF_VERSION=3.15.15
+ARG HELM_DIFF_VERSION=3.15.16
 # The release tarball holds the plugin as helm loads it: plugin.yaml and the
 # binary, under diff/. Unpacking it is the whole install. `helm plugin install`
 # from the repository would run the plugin's install hook instead, which fetches
