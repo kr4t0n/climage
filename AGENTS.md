@@ -52,6 +52,7 @@ Five inputs converge on one final stage:
 | `Dockerfile` | Image definition. All version pins live here as build args. |
 | `scripts/entrypoint.sh` | Baked into the image. Warns on an unwritable workspace, sources an optional `CLIMAGE_INIT` hook, then `exec "$@"`. |
 | `scripts/climage-idle.sh` | Baked in as `/usr/local/bin/climage-idle`, the image's `CMD`. Dispatches on stdin: terminal → `bash`, pipe/file → `bash` reading it, neither → `sleep infinity`. |
+| `scripts/climage-npx.js` | Baked in as `/usr/local/bin/climage-npx`, which `npx` links to. Runs the pinned `skills` for a plain `npx skills`, and npm's npx for everything else. |
 | `tests/smoke.sh` | **Not** baked in — bind-mounted at test time so the image stays free of test assets. Asserts the tool inventory. |
 | `Makefile` | The local equivalent of the CI jobs, including the variant matrix (`make test VARIANT=full`, `make test-all`). Keep the two in sync, and keep version pins out of it — see the gotchas. |
 | `.github/workflows/ci.yml` | lint + secret scan → build & test → publish by digest → manifest. |
@@ -424,15 +425,29 @@ before bumping, and if a Claude Code release ever regresses, `stable` is the
 fallback channel to pin to. The Antigravity CLI is not on npm and has one
 channel, the release its update service's manifest names; its pin follows that.
 
-**`npx skills` runs the newest release, not the pin.** npx looks for an
-installed command in the current project and under npm's global prefix, which
-`NPM_CONFIG_PREFIX` moves to `~/.npm-global`. The image installs `skills` into
-`/usr/local`, as it does the agent CLIs, so npx never finds it: `npx -y skills
-add …` fetches the registry's `latest` into npm's cache and runs that, whatever
-`SKILLS_VERSION` says. Checked with npm 11.21.3 and an empty cache: `npm exec
---no -- skills --version` fails with `npx canceled due to missing packages`,
-and prints the pin once `NPM_CONFIG_PREFIX=/usr/local`. Run `skills` itself to
-get the pinned copy.
+**`npx skills` runs the pin because the image replaces `npx`.** npm's npx looks
+for an installed command in the current project and under npm's global prefix,
+which `NPM_CONFIG_PREFIX` moves to `~/.npm-global`. The image installs `skills`
+into `/usr/local`, as it does the agent CLIs, so npm's npx never finds it and
+runs the registry's `latest` instead, and npm has no setting for a second place
+to look. `/usr/local/bin/npx` is therefore a link to `climage-npx`, which runs
+`/usr/local/bin/skills` for a bare `skills` after at most `-y`, `--yes`,
+`--no-install` or `--no --`. Everything else goes to npm's own `npx-cli.js`:
+other commands and options, `skills@<version>`, and a `skills` that the project
+or `npm install -g` provides, so both of those still override the pin.
+
+`npm exec skills` does not go through `npx` and still fetches `latest`. An npm
+upgrade drops the wrapper without an error: `npm install -g npm` puts npm's npx
+in `~/.npm-global/bin`, ahead on `PATH`, and with `--prefix /usr/local` it
+replaces the link (checked with npm 11.21.3). The build fails if the base
+image's `npx` is not the `npx-cli.js` the wrapper calls. To check by hand, use
+`npx --no -- skills --version`: `--no` refuses to download, while a plain
+version print looks right whenever the pin is also `latest`.
+
+Two simpler links were measured and rejected. One in `~/.npm-global/bin` is
+hidden by a home volume and makes `npm install -g skills` fail with `EEXIST`.
+One in `/node_modules/.bin` makes `/` the npm prefix of every empty directory,
+where `npm install` then fails with `EACCES`.
 
 **Claude Code's self-update defeats the pin, so the image turns it off.** Left
 alone, Claude Code updates itself with `npm install -g`, which honours

@@ -307,6 +307,48 @@ else
     failed=$((failed + 1))
 fi
 
+# npm's npx never looks in /usr/local, so it would download the newest skills
+# past the pin. --no refuses to download, which tells the two apart even while
+# the pin is the newest release.
+tmp=$(mktemp -d)
+mkdir -p "${tmp}/empty" "${tmp}/prefix/bin"
+if [[ "${INSTALL_SKILLS:-true}" == "true" ]]; then
+    pinned=$(/usr/local/bin/skills --version 2>/dev/null || true)
+    npx_skills=$(cd "${tmp}/empty" && npx --no -- skills --version 2>/dev/null)
+    if [[ -n "${pinned}" && "${npx_skills}" == "${pinned}" ]]; then
+        printf 'ok    %-14s runs the pinned %s\n' "npx skills" "${npx_skills}"
+    else
+        printf 'FAIL  %-14s runs %s, expected the pinned %s\n' "npx skills" \
+            "${npx_skills:-<nothing>}" "${pinned:-<missing>}"
+        failed=$((failed + 1))
+    fi
+
+    # A copy the user installed with `npm install -g` has to win over the pin.
+    printf '#!/bin/sh\necho user-copy\n' > "${tmp}/prefix/bin/skills"
+    chmod +x "${tmp}/prefix/bin/skills"
+    npx_skills=$(cd "${tmp}/empty" \
+        && NPM_CONFIG_PREFIX="${tmp}/prefix" npx --no -- skills --version 2>/dev/null)
+    if [[ "${npx_skills}" == "user-copy" ]]; then
+        printf 'ok    %-14s prefers a global install over the pin\n' "npx skills"
+    else
+        printf 'FAIL  %-14s runs %s, expected the global install\n' "npx skills" \
+            "${npx_skills:-<nothing>}"
+        failed=$((failed + 1))
+    fi
+fi
+
+# An empty directory has to be its own npm prefix. A node_modules in a parent,
+# such as /node_modules, would take over every `npm install` below it.
+npm_prefix=$(cd "${tmp}/empty" && npm prefix 2>/dev/null)
+if [[ "${npm_prefix}" == "${tmp}/empty" ]]; then
+    printf 'ok    %-14s an empty directory is its own prefix\n' "npm prefix"
+else
+    printf 'FAIL  %-14s %s in an empty directory, expected %s\n' "npm prefix" \
+        "${npm_prefix:-<nothing>}" "${tmp}/empty"
+    failed=$((failed + 1))
+fi
+rm -rf "${tmp}"
+
 if [[ "${INSTALL_GO:-false}" == "true" ]]; then
     check_runtime_bindir "go bin" "${GOBIN:-}"
 fi
