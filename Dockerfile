@@ -701,6 +701,11 @@ RUN printf 'INSTALL_MEDIA=%s\nINSTALL_BUILD_TOOLS=%s\nINSTALL_BROWSER=%s\nINSTAL
 
 COPY --chmod=0755 scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --chmod=0755 scripts/climage-idle.sh /usr/local/bin/climage-idle
+COPY --chmod=0755 scripts/climage-npx.js /usr/local/bin/climage-npx
+# climage-npx runs npm's npx by this path, so a base image that moves it has to
+# fail here.
+RUN test "$(readlink -f /usr/local/bin/npx)" = /usr/local/lib/node_modules/npm/bin/npx-cli.js \
+    && ln -sfn climage-npx /usr/local/bin/npx
 
 USER ${USERNAME}
 WORKDIR /workspace

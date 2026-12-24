@@ -210,9 +210,10 @@ Because that all lives under `$HOME`, a volume mounted at `/home/climage`
 persists installed skills along with agent credentials. Skills execute with full
 agent permissions, so review a source before installing it.
 
-Run `skills` itself rather than `npx skills`. npx does not look in
-`/usr/local`, where the image installs it, so it downloads and runs the newest
-release instead of the pinned one.
+`npx skills …` runs the same pinned copy instead of downloading the newest
+release. For another version, name it (`npx skills@latest …`), or install it with
+`npm install -g skills@<version>`: `skills` and `npx skills` then both run that
+one.
 
 ## Configuration
 
@@ -272,7 +273,8 @@ A pull request builds and tests exactly what merging it would publish.
 ├── .pre-commit-config.yaml    # gitleaks + hadolint + shellcheck + hygiene hooks
 ├── scripts/
 │   ├── entrypoint.sh          # workspace checks, optional init hook, exec
-│   └── climage-idle.sh        # the default CMD: shell, script, or park
+│   ├── climage-idle.sh        # the default CMD: shell, script, or park
+│   └── climage-npx.js         # npx, running the pinned skills
 ├── tests/
 │   └── smoke.sh               # tool inventory assertions, run inside the image
 └── .github/
