@@ -617,7 +617,7 @@ RUN if [ "${INSTALL_HELM}" = "true" ]; then \
 
 # helmfile runs the helm and helm-diff above, so it needs no `helmfile init`,
 # which installs helm and plugins of its own choosing when they are missing.
-ARG HELMFILE_VERSION=1.8.5
+ARG HELMFILE_VERSION=1.9.0
 RUN if [ "${INSTALL_HELM}" = "true" ]; then \
         case "${TARGETARCH}" in \
             amd64|arm64) arch="${TARGETARCH}" ;; \
