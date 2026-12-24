@@ -498,7 +498,7 @@ server but, in testing, left the `daemon-updater` running; kill it by the PID in
 **pnpm 11 moved its global bin directory, and refuses to install without it.**
 pnpm 10 linked global bins straight into `$PNPM_HOME`; 11 and 12 use
 `$PNPM_HOME/bin` (checked with `pnpm bin -g` on 10.34.6, 11.28.5, 12.10.1,
-12.23.0 and 12.28.0), and `pnpm add -g` fails with
+12.23.0, 12.28.0 and 12.30.1), and `pnpm add -g` fails with
 `ERR_PNPM_GLOBAL_BIN_DIR_NOT_IN_PATH` unless that exact directory is on `PATH`
 — a `PATH` entry for `$PNPM_HOME`, the long-standing `pnpm setup` convention, is
 not enough. The smoke test therefore asks pnpm (`pnpm bin -g`) rather than
@@ -701,7 +701,7 @@ agent CLIs ~760 MB of native binaries (Claude Code 326 MB and Codex 433 MB as
 of 2.1.355 / 0.179.0) and agy's 375 MB (1.6.2; 353 MB on arm64), ffmpeg's
 dependency tree 364 MB, the build-essential chain 231 MB, the base image
 ~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
-68 MB (as of 12.28.0) — pnpm 12 ships a self-contained native executable
+70 MB (as of 12.30.1) — pnpm 12 ships a self-contained native executable
 rather than JavaScript, so its npm-registry size (5 MB) badly understates
 what lands on disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB
 compressed) to every variant, gitleaks 21 MB, hadolint 56 MB (60 MB on arm64;

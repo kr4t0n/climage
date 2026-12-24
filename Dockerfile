@@ -90,7 +90,7 @@ ARG INSTALL_CODEX=true
 ARG CODEX_VERSION=0.179.0
 ARG INSTALL_SKILLS=true
 ARG SKILLS_VERSION=1.12.2
-ARG PNPM_VERSION=12.28.0
+ARG PNPM_VERSION=12.30.1
 ARG PRE_COMMIT_VERSION=4.6.2
 # The same release ci.yml scans with and the gitleaks hook in
 # .pre-commit-config.yaml builds; the three pins move together.
