@@ -25,8 +25,8 @@ values in the `Dockerfile`; credentials are listed by name only.
 | `ANTIGRAVITY_BUILD` | `5702762789470208` | Build number in that release's download path; each release has its own |
 | `ANTIGRAVITY_SHA512_AMD64`, `ANTIGRAVITY_SHA512_ARM64` | release digests | SHA-512 of each architecture's tarball. Google publishes them only in its update service's manifest, for the newest release alone, so the pins live here |
 | `INSTALL_SKILLS` | `true` | Set `false` to omit the `skills` CLI |
-| `INSTALL_MEDIA` | `true` | ffmpeg, ImageMagick, poppler — ~409 MB with dependencies |
-| `INSTALL_BUILD_TOOLS` | `true` | `build-essential`, `pkg-config` — ~231 MB |
+| `INSTALL_MEDIA` | `true` | ffmpeg, ImageMagick, poppler — ~427 MB with dependencies |
+| `INSTALL_BUILD_TOOLS` | `true` | `build-essential`, `pkg-config` — ~239 MB |
 | `INSTALL_GO` | `false` | Go toolchain, copied from the official `golang` image; on in both `full` variants. Must be exactly `true` or `false` |
 | `GO_VERSION` | `1.27` | Go minor version (official image tag) |
 | `INSTALL_RUST` | `false` | Rust toolchain, copied from the official `rust` image; on in both `full` variants. Requires `INSTALL_BUILD_TOOLS=true` for a working linker. Must be exactly `true` or `false` |

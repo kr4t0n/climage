@@ -269,7 +269,7 @@ default location, and where its content-addressed store already lives — takes
 `pnpm add -g` installs, with `$PNPM_HOME/bin` on `PATH`.
 
 corepack ships inside the Node.js distribution, so its version follows the base
-image rather than a pin here (0.37.0 with Node 24.24.0 in 0.7.3). It is
+image rather than a pin here (0.37.0 with Node 24.24.0 in 0.7.4). It is
 deliberately not enabled: `corepack enable` writes its shims next to the
 `corepack` binary, into root-owned `/usr/local/bin`, where the runtime user
 cannot write and where its `pnpm` shim would take the path the pinned `pnpm`
@@ -370,7 +370,7 @@ when one is set. Do not reintroduce a default there, for any arg.
 
 **Make inherits the environment, and the base image exports `NODE_VERSION`.**
 The official `node` image sets `ENV NODE_VERSION` to its full release
-(`24.24.0` in 0.7.3), so running `make` *inside* a climage
+(`24.24.0` in 0.7.4), so running `make` *inside* a climage
 container hands that value to the build and pins it to the host container's
 Node patch release instead of the intended major. `?=` is not a
 defence — it only assigns when a variable is undefined, and an environment
@@ -663,21 +663,20 @@ against a README that lists 2.0 GB uncompressed and 698 MB compressed.
 That holds only on the arm64 runners now (Ubuntu 24.04, Docker 28, overlay2).
 `ubuntu-latest`, the amd64 runner, moved to Ubuntu 26.04 with Docker 29.4.2 and
 the containerd image store, and there the same command prints a figure that
-matches the compressed registry size instead: 972M for `base` at 0.7.3, against
-971.14 MiB on Docker Hub. Until the size step changes, take amd64 uncompressed
+matches the compressed registry size instead: 996M for `base` at 0.7.4, against
+995.90 MiB on Docker Hub. Until the size step changes, take amd64 uncompressed
 figures from the registry: sum the file sizes in each layer's `tar tv` listing.
 
-At 0.7.3 the four variants are 1.8 GB (`slim`), 2.5 GB (`base`), 3.6 GB
-(`full`) and 3.7 GB (`full-argus`) on amd64, all four computed from the
-registry; arm64 runs up to 0.2 GB smaller outside `slim` (1.9, 2.4, 3.5 and
-3.5 GB from the registry, where CI prints `base` rounded up to 2.5G; `slim` is
-21 MB larger on arm64 because its apt, agent-CLI and Debian base layers run
-larger).
+At 0.7.4 the four variants are 1.9 GB (`slim`), 2.5 GB (`base`), and 3.7 GB
+for both `full` and `full-argus` on amd64, all four computed from the
+registry; arm64 runs up to 0.2 GB smaller outside `slim` (1.9, 2.5, 3.5 and
+3.5 GB from the registry, where CI rounds up to 2.0G, 2.5G, 3.6G and 3.6G;
+`slim` is 9 MB larger on arm64 because its apt, agent-CLI and Debian base
+layers run larger).
 The README gives GiB rounded to the nearest 0.1, not up as `numfmt` rounds:
-`full` holds 3,911,770,489 B of files (3.643 GiB) and `full-argus`
-3,923,632,635 B (3.654 GiB), so the 12 MB between them straddles 3.65 GiB —
-giving 3.6 and 3.7 GB in the README where `numfmt` prints 3.7G for both (and
-1.9G for `slim`'s 1.845 GiB).
+`full` holds 3,967,656,502 B of files (3.695 GiB) and `full-argus`
+3,979,518,740 B (3.706 GiB), 3.7 GB each in the README, which `numfmt` would
+print as 3.7G and 3.8G for 12 MB of difference.
 
 The CI figure is rounded *up* — `numfmt --to=iec` rounds away from zero, so
 2,147,483,649 bytes prints as `2.1G` — which makes step changes look up to
@@ -696,24 +695,24 @@ it, kubectl 59 MB, and helm, helm-diff and helmfile 283 MB), of which Go's
 `/usr/local/go` is 245 MB (Go 1.27.5), leaving Rust the larger half.
 `full-argus` adds only the argus-sidecar binary on top — 12 MB uncompressed,
 5 MB in the registry — separating the two in the README's uncompressed column
-only when they straddle a 0.1 GiB rounding boundary (as at 0.7.3). Then
-agent CLIs ~760 MB of native binaries (Claude Code 326 MB and Codex 433 MB as
-of 2.1.355 / 0.179.0) and agy's 375 MB (1.6.2; 353 MB on arm64), ffmpeg's
-dependency tree 364 MB, the build-essential chain 231 MB, the base image
-~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
-68 MB (as of 12.28.0) — pnpm 12 ships a self-contained native executable
-rather than JavaScript, so its npm-registry size (5 MB) badly understates
-what lands on disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB
-compressed) to every variant, gitleaks 21 MB, hadolint 56 MB (60 MB on arm64;
-12 MB compressed), actionlint 6 MB, and pre-commit's tool environment 17 MB;
-cargo-audit adds 15 MB (13 MB on arm64) to the two Rust variants. kubectl adds
-59 MB (55 MB on arm64; 17 MB compressed) to both `full` variants, helm 62 MB
-(58 MB; 18 MB), helm-diff 83 MB (78 MB; 33 MB), which ships unstripped, and
-helmfile 139 MB (129 MB; 40 MB), whose module requires both the Helm 3 and the
-Helm 4 libraries. Only the group flags move the needle; trimming individual
-utilities does not. `python3-dev`/`python3-venv` were dropped as redundant —
-`python3` resolves to uv's interpreter, so C extensions build against uv's
-headers, not Debian's 3.11 ones.
+only when they straddle a 0.1 GiB rounding boundary (they did at 0.7.3, not at
+0.7.4). Then agent CLIs ~760 MB of native binaries (Claude Code 326 MB and
+Codex 433 MB as of 2.1.355 / 0.179.0) and agy's 375 MB (1.6.2; 353 MB on
+arm64, 128 MB compressed), ffmpeg's dependency tree 406 MB, the
+build-essential chain 239 MB, the base image ~230 MB, uv's CPython 115 MB
+(3.12.14), and pnpm's 68 MB (as of 12.28.0) — pnpm 12 ships a self-contained
+native executable rather than JavaScript, so its npm-registry size (5 MB) badly
+understates what lands on disk. git-lfs adds a 14 MB static binary (13 MB on
+arm64; 5 MB compressed) to every variant, gitleaks 22 MB, hadolint 56 MB
+(60 MB on arm64; 12 MB compressed), actionlint 6 MB, and pre-commit's tool
+environment 17 MB; cargo-audit adds 15 MB (13 MB on arm64) to the two Rust
+variants. kubectl adds 59 MB (55 MB on arm64; 17 MB compressed) to both `full`
+variants, helm 62 MB (58 MB; 18 MB), helm-diff 83 MB (78 MB; 33 MB), which
+ships unstripped, and helmfile 139 MB (129 MB; 40 MB), whose module requires
+both the Helm 3 and the Helm 4 libraries. Only the group flags move the needle;
+trimming individual utilities does not. `python3-dev`/`python3-venv` were
+dropped as redundant — `python3` resolves to uv's interpreter, so C extensions
+build against uv's headers, not Debian's 3.11 ones.
 
 **dpkg exclusions only affect later installs.** `/etc/dpkg/dpkg.cfg.d/01-climage-nodoc`
 drops docs and manpages, so it must be written before the first `apt-get
@@ -739,7 +738,7 @@ version while still costing image size. The libraries are the part that needs
 root and the part that is version-agnostic, so that is the part the image owns.
 
 **The browser group is nearly free, but only inside the media group.** It adds
-~4 MB (3.7 MB of files in 0.7.3's amd64 apt layer) because ffmpeg already
+~4 MB (3.7 MB of files in 0.7.4's amd64 apt layer) because ffmpeg already
 pulls mesa, libdrm, libgbm and libasound, and
 ImageMagick pulls cairo, pango and glib. On a `slim` build (`INSTALL_MEDIA=false`)
 the same group would drag that whole chain in — do not assume the cost carries
@@ -991,9 +990,10 @@ Codex, uv, cargo-audit, pnpm and argus binaries carried none at the pins of
 2026-10-29, nor did agy 1.5.15 on 2026-11-23, agy 1.5.29 on 2026-12-12, agy
 1.6.2 on 2026-12-22 or git-lfs 3.8.1 on 2026-11-27.
 
-**Image size is a real constraint.** `build-essential`, `ffmpeg`, and
-`imagemagick` dominate the footprint. The CI build reports the size on every
-run; treat a step change as a regression to explain.
+**Image size is a real constraint.** The agent CLIs, `ffmpeg` and
+`build-essential` dominate the footprint, and in the `full` variants the Rust
+and Go toolchains join them. The CI build reports the size on every run; treat a
+step change as a regression to explain.
 
 ## Technical debt / planned improvements
 
