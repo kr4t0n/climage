@@ -498,7 +498,7 @@ server but, in testing, left the `daemon-updater` running; kill it by the PID in
 **pnpm 11 moved its global bin directory, and refuses to install without it.**
 pnpm 10 linked global bins straight into `$PNPM_HOME`; 11 and 12 use
 `$PNPM_HOME/bin` (checked with `pnpm bin -g` on 10.34.6, 11.28.5, 12.10.1,
-12.23.0 and 12.28.0), and `pnpm add -g` fails with
+12.23.0, 12.28.0 and 12.30.1), and `pnpm add -g` fails with
 `ERR_PNPM_GLOBAL_BIN_DIR_NOT_IN_PATH` unless that exact directory is on `PATH`
 — a `PATH` entry for `$PNPM_HOME`, the long-standing `pnpm setup` convention, is
 not enough. The smoke test therefore asks pnpm (`pnpm bin -g`) rather than
@@ -692,7 +692,7 @@ Refreshing the compressed column has its own trap: Docker Hub's tag API reports
 `.images[]` and pick `amd64` explicitly, or the table understates the image by
 tens of megabytes. The breakdown: the Go and Rust toolchains account for most
 of the ~1.2 GB between `base` and `full` (the browser libraries are ~4 MB of
-it, kubectl 59 MB, and helm, helm-diff and helmfile 283 MB), of which Go's
+it, kubectl 59 MB, and helm, helm-diff and helmfile 291 MB), of which Go's
 `/usr/local/go` is 245 MB (Go 1.27.5), leaving Rust the larger half.
 `full-argus` adds only the argus-sidecar binary on top — 12 MB uncompressed,
 5 MB in the registry — separating the two in the README's uncompressed column
@@ -701,15 +701,15 @@ agent CLIs ~760 MB of native binaries (Claude Code 326 MB and Codex 433 MB as
 of 2.1.355 / 0.179.0) and agy's 375 MB (1.6.2; 353 MB on arm64), ffmpeg's
 dependency tree 364 MB, the build-essential chain 231 MB, the base image
 ~230 MB, uv's CPython 115 MB (3.12.14), and pnpm's
-68 MB (as of 12.28.0) — pnpm 12 ships a self-contained native executable
+70 MB (as of 12.30.1) — pnpm 12 ships a self-contained native executable
 rather than JavaScript, so its npm-registry size (5 MB) badly understates
 what lands on disk. git-lfs adds a 14 MB static binary (13 MB on arm64; 5 MB
 compressed) to every variant, gitleaks 21 MB, hadolint 56 MB (60 MB on arm64;
 12 MB compressed), actionlint 6 MB, and pre-commit's tool environment 17 MB;
 cargo-audit adds 15 MB (13 MB on arm64) to the two Rust variants. kubectl adds
 59 MB (55 MB on arm64; 17 MB compressed) to both `full` variants, helm 62 MB
-(58 MB; 18 MB), helm-diff 83 MB (78 MB; 33 MB), which ships unstripped, and
-helmfile 139 MB (129 MB; 40 MB), whose module requires both the Helm 3 and the
+(58 MB; 18 MB), helm-diff 84 MB (78 MB; 34 MB), which ships unstripped, and
+helmfile 146 MB (135 MB; 42 MB), whose module requires both the Helm 3 and the
 Helm 4 libraries. Only the group flags move the needle; trimming individual
 utilities does not. `python3-dev`/`python3-venv` were dropped as redundant —
 `python3` resolves to uv's interpreter, so C extensions build against uv's
@@ -838,7 +838,7 @@ cache in `~/.kube/cache`, sits under `$HOME`, so a home volume keeps it.
 `helm diff upgrade` with no `--dry-run` flag renders the chart through
 `helm template`. Under Helm 3 it passes `--dry-run=client`, so `lookup` returns
 nothing and the chart is rendered on the client. Under Helm 4, helm-diff passes
-`--dry-run=server` instead (`cmd/helm.go` at v3.15.15, helm-diff issue 894),
+`--dry-run=server` instead (`cmd/helm.go` at v3.15.16, helm-diff issue 894),
 and every `lookup` in the chart reads the live cluster, Secrets included.
 Deployments that allow `helm diff` against a production cluster only with
 client-side rendering need Helm 3. A move to Helm 4 is the deployment owner's
@@ -870,10 +870,12 @@ reach a cluster or a chart repository.
 
 **helm, helm-diff and helmfile are bumped by hand, and each bump re-checks the
 other two.** Dependabot sees no `FROM` and no manifest for any of them.
-helm-diff states the oldest Helm it supports in its README (3.18 at 3.15.15),
+helm-diff states the oldest Helm it supports in its README (3.18 at 3.15.16),
 and its release notes record each move of the Helm releases its CI tests
-(3.21.4 at 3.15.12, 3.22.0 from 3.15.13); helmfile states its own floor as
-`HelmRequiredVersion` in `pkg/app/init.go` (3.18.6 at 1.8.5). The build
+(3.21.4 at 3.15.12, 3.22.0 from 3.15.13, 3.22.1 from 3.15.16, which dropped
+3.18 from CI); helmfile states its own floor as
+`HelmRequiredVersion` in `pkg/app/init.go` (3.18.6 at 1.9.0; its
+`HelmDiffRecommendedVersion` is 3.15.16). The build
 extracts `diff/plugin.yaml`, `diff/bin/diff` and `diff/LICENSE` by name, so a
 release that moves them fails the build: 3.15.14 wrapped them in a directory
 named after the archive, and 3.15.15 moved them back. Check `tar tzf` on the

@@ -90,7 +90,7 @@ ARG INSTALL_CODEX=true
 ARG CODEX_VERSION=0.179.0
 ARG INSTALL_SKILLS=true
 ARG SKILLS_VERSION=1.12.2
-ARG PNPM_VERSION=12.28.0
+ARG PNPM_VERSION=12.30.1
 ARG PRE_COMMIT_VERSION=4.6.2
 # The same release ci.yml scans with and the gitleaks hook in
 # .pre-commit-config.yaml builds; the three pins move together.
@@ -591,7 +591,7 @@ RUN if [ "${INSTALL_HELM}" = "true" ]; then \
 # /usr/local/bin, so neither `helm plugin install` nor `helm plugin update` can
 # replace the pinned helm-diff. CONFIGURATION.md shows how to add a plugin.
 ENV HELM_PLUGINS=/usr/local/lib/helm/plugins
-ARG HELM_DIFF_VERSION=3.15.15
+ARG HELM_DIFF_VERSION=3.15.16
 # The release tarball holds the plugin as helm loads it: plugin.yaml and the
 # binary, under diff/. Unpacking it is the whole install. `helm plugin install`
 # from the repository would run the plugin's install hook instead, which fetches
@@ -617,7 +617,7 @@ RUN if [ "${INSTALL_HELM}" = "true" ]; then \
 
 # helmfile runs the helm and helm-diff above, so it needs no `helmfile init`,
 # which installs helm and plugins of its own choosing when they are missing.
-ARG HELMFILE_VERSION=1.8.5
+ARG HELMFILE_VERSION=1.9.0
 RUN if [ "${INSTALL_HELM}" = "true" ]; then \
         case "${TARGETARCH}" in \
             amd64|arm64) arch="${TARGETARCH}" ;; \
